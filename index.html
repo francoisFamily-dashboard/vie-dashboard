@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vie+ · Dashboard</title>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#08090C;--s1:#0F1117;--s2:#161922;--s3:#1E2230;
+  --b1:rgba(255,255,255,0.06);--b2:rgba(255,255,255,0.1);
+  --t1:#F4F6FF;--t2:#8B93A8;--t3:#4A5068;
+  --purple:#8B7FFF;--teal:#3ECFBF;--gold:#F5C842;
+  --red:#FF5E5E;--green:#4CD97B;--blue:#4EA8FF;--coral:#FF7F5C;
+}
+body{background:var(--bg);color:var(--t1);font-family:'DM Sans',sans-serif;min-height:100vh}
+#root{min-height:100vh}
+.app{display:flex;min-height:100vh}
+.sidebar{width:200px;min-height:100vh;background:var(--s1);border-right:1px solid var(--b1);padding:1.25rem 0.75rem;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.3rem;padding:0.25rem 0.75rem 1.5rem;letter-spacing:-0.04em;background:linear-gradient(135deg,var(--purple),var(--teal));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nav-section{font-size:0.6rem;text-transform:uppercase;letter-spacing:0.12em;color:var(--t3);padding:0.75rem 0.75rem 0.3rem}
+.nav-btn{display:flex;align-items:center;gap:0.5rem;width:100%;padding:0.55rem 0.75rem;border-radius:8px;border:none;background:none;color:var(--t2);font-family:'DM Sans',sans-serif;font-size:0.82rem;cursor:pointer;transition:all 0.15s;text-align:left}
+.nav-btn:hover{background:var(--s2);color:var(--t1)}
+.nav-btn.active{background:rgba(139,127,255,0.15);color:var(--purple);font-weight:500}
+.nav-icon{font-size:0.9rem;width:18px;text-align:center}
+.add-btn{margin-top:auto;display:flex;align-items:center;gap:0.5rem;padding:0.55rem 0.75rem;border-radius:8px;border:1px dashed var(--b2);background:none;color:var(--t3);font-family:'DM Sans',sans-serif;font-size:0.78rem;cursor:pointer;transition:all 0.15s;width:100%}
+.add-btn:hover{border-color:var(--purple);color:var(--purple)}
+.main{flex:1;padding:1.75rem;overflow-y:auto;background:var(--bg)}
+.page-header{margin-bottom:1.5rem;display:flex;justify-content:space-between;align-items:flex-start}
+.page-title{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:700;letter-spacing:-0.03em}
+.page-sub{color:var(--t2);font-size:0.8rem;margin-top:0.2rem}
+.date-badge{background:var(--s2);border:1px solid var(--b1);border-radius:8px;padding:0.4rem 0.75rem;font-size:0.78rem;color:var(--t2)}
+.g{display:grid;gap:0.85rem}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--s1);border:1px solid var(--b1);border-radius:14px;padding:1.1rem}
+.card-lg{border-radius:16px;padding:1.25rem}
+.card-glow-purple{box-shadow:0 0 30px rgba(139,127,255,0.08)}
+.card-glow-teal{box-shadow:0 0 30px rgba(62,207,191,0.08)}
+.card-glow-gold{box-shadow:0 0 30px rgba(245,200,66,0.08)}
+.ctitle{font-size:0.7rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--t3);margin-bottom:0.6rem}
+.cval{font-family:'Syne',sans-serif;font-size:1.9rem;font-weight:700;letter-spacing:-0.04em;line-height:1}
+.cval-sm{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:700;letter-spacing:-0.03em}
+.csub{font-size:0.75rem;color:var(--t2);margin-top:0.3rem}
+.accent-line{height:2px;border-radius:1px;margin-bottom:0.85rem}
+.badge{display:inline-flex;align-items:center;gap:0.25rem;font-size:0.68rem;padding:0.18rem 0.55rem;border-radius:20px;font-weight:500}
+.bg{background:rgba(76,217,123,0.15);color:var(--green)}
+.br{background:rgba(255,94,94,0.15);color:var(--red)}
+.bp{background:rgba(139,127,255,0.15);color:var(--purple)}
+.bt{background:rgba(62,207,191,0.15);color:var(--teal)}
+.by{background:rgba(245,200,66,0.15);color:var(--gold)}
+.chart-wrap{position:relative}
+.h160{height:160px}.h200{height:200px}.h140{height:140px}
+.prog-wrap{margin-top:0.4rem}
+.prog-label{display:flex;justify-content:space-between;font-size:0.72rem;color:var(--t2);margin-bottom:0.3rem}
+.prog-track{height:5px;background:var(--s3);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;border-radius:3px;transition:width 1.2s cubic-bezier(.4,0,.2,1)}
+.act-item{display:flex;align-items:center;gap:0.65rem;padding:0.6rem 0;border-bottom:1px solid var(--b1)}
+.act-item:last-child{border-bottom:none}
+.act-ico{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:0.9rem;flex-shrink:0}
+.act-info{flex:1;min-width:0}
+.act-name{font-size:0.82rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.act-meta{font-size:0.72rem;color:var(--t2)}
+.act-val{font-family:'Syne',sans-serif;font-size:0.88rem;font-weight:600;color:var(--teal);flex-shrink:0}
+.fin-row{display:flex;align-items:center;justify-content:space-between;padding:0.55rem 0;border-bottom:1px solid var(--b1);font-size:0.82rem}
+.fin-row:last-child{border-bottom:none}
+.fin-cat{font-size:0.7rem;color:var(--t2)}
+.wb-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0.5rem;margin-top:0.6rem}
+.wb-item{background:var(--s2);border-radius:10px;padding:0.65rem;text-align:center}
+.wb-icon{font-size:1.2rem;margin-bottom:0.25rem}
+.wb-label{font-size:0.65rem;color:var(--t2);text-transform:uppercase;letter-spacing:0.06em}
+.wb-score{font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;margin-top:0.1rem}
+.asset-item{display:flex;align-items:center;justify-content:space-between;padding:0.6rem 0.75rem;background:var(--s2);border-radius:10px;margin-bottom:0.4rem}
+.asset-label{font-size:0.82rem;font-weight:500}
+.asset-sub{font-size:0.7rem;color:var(--t2)}
+.asset-val{font-family:'Syne',sans-serif;font-size:0.95rem;font-weight:700}
+.child-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:0.9rem;font-weight:700;margin-bottom:0.2rem}
+.child-name{font-size:0.9rem;font-weight:500}
+.child-age{font-size:0.72rem;color:var(--t2)}
+.child-stat{display:flex;align-items:center;justify-content:space-between;font-size:0.75rem;padding:0.25rem 0;border-bottom:1px solid var(--b1)}
+.child-stat:last-child{border-bottom:none}
+.donut-wrap{position:relative}
+.donut-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none}
+.sep{height:1px;background:var(--b1);margin:0.5rem 0}
+.loading{display:flex;align-items:center;justify-content:center;height:300px;color:var(--t2);font-size:0.85rem;flex-direction:column;gap:0.75rem}
+.spin{width:24px;height:24px;border:2px solid var(--b2);border-top-color:var(--purple);border-radius:50%;animation:spin 0.8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-thumb{background:var(--b2);border-radius:2px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const API='https://script.google.com/macros/s/AKfycbxNPXbQtm4D_zLXcmak3icZnr2gPD6ni49l690vjHXVUXD1ZIl-_OFpxufUljEZaCY/exec';
+const {useState,useEffect,useRef}=React;
+
+function useFetch(sheet){
+  const [d,setD]=useState(null);const [l,setL]=useState(true);
+  useEffect(()=>{
+    if(!sheet){setL(false);return}
+    setL(true);
+    fetch(`${API}?action=getData&sheet=${sheet}`)
+      .then(r=>r.json()).then(data=>{setD(data);setL(false)}).catch(()=>setL(false));
+  },[sheet]);
+  return{data:d,loading:l};
+}
+
+const fmt=(n,dec=0)=>n==null?'—':Number(n).toLocaleString('fr-BE',{minimumFractionDigits:dec,maximumFractionDigits:dec});
+const fmtEur=(n)=>n==null?'—':Number(n).toLocaleString('fr-BE',{style:'currency',currency:'EUR',maximumFractionDigits:0});
+const getKm=(str)=>{const m=String(str).match(/([\d.]+)\s*km/);return m?parseFloat(m[1]):0};
+const getIcon=(act)=>act.includes('Run')?'🏃':act.includes('Walk')?'🚶':act.includes('Ride')?'🚴':'💪';
+const getColor=(act)=>act.includes('Run')?'rgba(139,127,255,0.15)':act.includes('Walk')?'rgba(62,207,191,0.15)':'rgba(245,200,66,0.15)';
+
+function Overview({setPage}){
+  const {data:ds}=useFetch('sante');
+  const {data:df}=useFetch('finance');
+  const rows=ds?.rows||[];
+  const frows=df?.rows||[];
+  const lastPoids=rows.filter(r=>parseFloat(r['Poids (kg)'])>0).slice(-1)[0]?.['Poids (kg)'];
+  const runs=rows.filter(r=>String(r['Activité (type)']).includes('Run'));
+  const totalKm=runs.reduce((a,r)=>a+getKm(r['Activité (type)']),0);
+  const totalDep=frows.filter(r=>r['Type']==='Dépense').reduce((a,r)=>a+(parseFloat(r['Montant'])||0),0);
+  const totalRev=frows.filter(r=>r['Type']==='Revenu').reduce((a,r)=>a+(parseFloat(r['Montant'])||0),0);
+  const today=new Date().toLocaleDateString('fr-BE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  return(
+    <div>
+      <div className="page-header">
+        <div><div className="page-title">Bonjour 👋</div><div className="page-sub">Voici ton résumé de vie du jour</div></div>
+        <div className="date-badge">{today}</div>
+      </div>
+      <div className="g g4" style={{marginBottom:'0.85rem'}}>
+        {[
+          {label:'Poids',val:lastPoids?`${lastPoids} kg`:'—',sub:'Dernière mesure',color:'var(--purple)',glow:'card-glow-purple'},
+          {label:'Km ce mois',val:`${fmt(totalKm,1)} km`,sub:`${runs.length} sorties`,color:'var(--teal)',glow:'card-glow-teal'},
+          {label:'Solde',val:fmtEur(totalRev-totalDep),sub:'Revenus - dépenses',color:totalRev-totalDep>=0?'var(--green)':'var(--red)',glow:'card-glow-gold'},
+          {label:'Actifs nets',val:'—',sub:'À compléter',color:'var(--gold)',glow:''},
+        ].map((c,i)=>(
+          <div key={i} className={`card ${c.glow}`}>
+            <div className="accent-line" style={{background:c.color}}/>
+            <div className="ctitle">{c.label}</div>
+            <div className="cval-sm" style={{color:c.color}}>{c.val}</div>
+            <div className="csub">{c.sub}</div>
+          </div>
+        ))}
+      </div>
+      <div className="g g2" style={{marginBottom:'0.85rem'}}>
+        <div className="card" style={{cursor:'pointer'}} onClick={()=>setPage('sante')}>
+          <div className="ctitle">Santé & Sport</div>
+          <div style={{display:'flex',gap:'0.5rem',flexWrap:'wrap',marginTop:'0.4rem'}}>
+            {rows.slice(-3).reverse().map((r,i)=>(
+              <div key={i} style={{background:getColor(r['Activité (type)']),borderRadius:'8px',padding:'0.4rem 0.6rem',fontSize:'0.75rem'}}>
+                {getIcon(r['Activité (type)'])} {getKm(r['Activité (type)']).toFixed(1)} km
+              </div>
+            ))}
+          </div>
+          <div style={{marginTop:'0.75rem',fontSize:'0.75rem',color:'var(--purple)'}}>Voir le détail →</div>
+        </div>
+        <div className="card" style={{cursor:'pointer'}} onClick={()=>setPage('finance')}>
+          <div className="ctitle">Finance</div>
+          {frows.length===0?<div style={{color:'var(--t2)',fontSize:'0.8rem',marginTop:'0.4rem'}}>Aucune transaction encore</div>:
+            <div style={{marginTop:'0.4rem'}}>{frows.slice(-2).map((r,i)=>(
+              <div key={i} className="fin-row">
+                <span>{r['Description']||'—'}</span>
+                <span style={{color:r['Type']==='Revenu'?'var(--green)':'var(--red)',fontWeight:600}}>{r['Type']==='Revenu'?'+':'-'}{fmt(r['Montant'],0)}€</span>
+              </div>
+            ))}</div>}
+          <div style={{marginTop:'0.75rem',fontSize:'0.75rem',color:'var(--teal)'}}>Voir le détail →</div>
+        </div>
+      </div>
+      <div className="card">
+        <div className="ctitle">Actions rapides</div>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:'0.5rem',marginTop:'0.5rem'}}>
+          {[
+            {ico:'🌅',label:'Check-in matin',url:'https://claude.ai'},
+            {ico:'🌙',label:'Check-in soir',url:'https://claude.ai'},
+            {ico:'💸',label:'Ajouter dépense',url:'https://claude.ai'},
+            {ico:'💰',label:'Ajouter revenu',url:'https://claude.ai'},
+          ].map((a,i)=>(
+            <a key={i} href={a.url} target="_blank" style={{
+              background:'var(--s2)',border:'1px solid var(--b1)',borderRadius:'10px',
+              padding:'0.65rem 0.5rem',cursor:'pointer',color:'var(--t1)',
+              fontFamily:"'DM Sans',sans-serif",fontSize:'0.75rem',textAlign:'center',
+              textDecoration:'none',display:'block'
+            }}>
+              <div style={{fontSize:'1.2rem',marginBottom:'0.25rem'}}>{a.ico}</div>
+              {a.label}
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Sante(){
+  const {data,loading}=useFetch('sante');
+  const poidsRef=useRef();const kmRef=useRef();const actRef=useRef();
+  const poidsChart=useRef();const kmChart=useRef();const actChart=useRef();
+  const rows=data?.rows||[];
+  const withPoids=rows.filter(r=>parseFloat(r['Poids (kg)'])>0);
+  const runs=rows.filter(r=>String(r['Activité (type)']).includes('Run'));
+  const totalKm=runs.reduce((a,r)=>a+getKm(r['Activité (type)']),0);
+  const totalMin=rows.reduce((a,r)=>a+(parseInt(r['Durée (min)'])||0),0);
+  const lastPoids=withPoids.length?parseFloat(withPoids.slice(-1)[0]['Poids (kg)']):null;
+  const firstPoids=withPoids.length>1?parseFloat(withPoids[0]['Poids (kg)']):null;
+  const diff=firstPoids&&lastPoids?(lastPoids-firstPoids).toFixed(1):null;
+  const seen=new Set();
+  const uniques=rows.filter(r=>{const k=`${r['Date']}-${r['Activité (type)']}`;if(seen.has(k))return false;seen.add(k);return r['Activité (type)'];});
+  const byType={};
+  uniques.forEach(r=>{const t=String(r['Activité (type)']).split(' - ')[0]||'Autre';byType[t]=(byType[t]||0)+1;});
+
+  useEffect(()=>{
+    if(loading)return;
+    if(poidsChart.current)poidsChart.current.destroy();
+    if(kmChart.current)kmChart.current.destroy();
+    if(actChart.current)actChart.current.destroy();
+    if(poidsRef.current&&withPoids.length){
+      poidsChart.current=new Chart(poidsRef.current,{type:'line',data:{labels:withPoids.map(r=>String(r['Date']).slice(0,5)),datasets:[{data:withPoids.map(r=>parseFloat(r['Poids (kg)'])),borderColor:'#8B7FFF',backgroundColor:'rgba(139,127,255,0.08)',fill:true,tension:0.5,pointRadius:5,pointBackgroundColor:'#8B7FFF',pointBorderColor:'#08090C',pointBorderWidth:2,borderWidth:2.5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#4A5068',font:{size:10}}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#4A5068',font:{size:10},callback:v=>`${v}kg`},min:Math.floor(Math.min(...withPoids.map(r=>parseFloat(r['Poids (kg)'])))-1)}}}});
+    }
+    const types=Object.entries(byType);
+    if(actRef.current&&types.length){
+      actChart.current=new Chart(actRef.current,{type:'doughnut',data:{labels:types.map(([k])=>k),datasets:[{data:types.map(([,v])=>v),backgroundColor:['#8B7FFF','#3ECFBF','#F5C842','#FF7F5C'],borderWidth:0,hoverOffset:6}]},options:{responsive:true,maintainAspectRatio:false,cutout:'72%',plugins:{legend:{position:'right',labels:{color:'#8B93A8',font:{size:10},padding:8,boxWidth:10}}}}});
+    }
+    if(kmRef.current){
+      const weekKm={};
+      uniques.forEach(r=>{const km=getKm(r['Activité (type)']);if(!km)return;const d=String(r['Date']);weekKm[d]=(weekKm[d]||0)+km;});
+      const entries=Object.entries(weekKm).sort(([a],[b])=>a.localeCompare(b));
+      kmChart.current=new Chart(kmRef.current,{type:'bar',data:{labels:entries.map(([k])=>k.slice(0,5)),datasets:[{data:entries.map(([,v])=>v),backgroundColor:'rgba(62,207,191,0.7)',borderRadius:6,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:'#4A5068',font:{size:10}}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#4A5068',font:{size:10},callback:v=>`${v}km`}}}}});
+    }
+  },[data]);
+
+  if(loading)return <div className="loading"><div className="spin"/><span>Chargement santé...</span></div>;
+  return(
+    <div>
+      <div className="page-header"><div><div className="page-title">Santé & Sport</div><div className="page-sub">Synchronisé Strava · {uniques.length} activités</div></div></div>
+      <div className="g g4" style={{marginBottom:'0.85rem'}}>
+        <div className="card card-glow-purple"><div className="accent-line" style={{background:'var(--purple)'}}/><div className="ctitle">Poids actuel</div><div className="cval" style={{color:'var(--purple)'}}>{lastPoids||'—'}<span style={{fontSize:'1rem',color:'var(--t2)'}}>kg</span></div>{diff&&<span className={`badge ${parseFloat(diff)<0?'bg':'br'}`}>{parseFloat(diff)<0?'↓':'↑'} {Math.abs(diff)} kg</span>}</div>
+        <div className="card card-glow-teal"><div className="accent-line" style={{background:'var(--teal)'}}/><div className="ctitle">Distance totale</div><div className="cval" style={{color:'var(--teal)'}}>{fmt(totalKm,0)}<span style={{fontSize:'1rem',color:'var(--t2)'}}>km</span></div><div className="csub">{runs.length} runs</div></div>
+        <div className="card"><div className="accent-line" style={{background:'var(--gold)'}}/><div className="ctitle">Temps actif</div><div className="cval" style={{color:'var(--gold)'}}>{Math.round(totalMin/60)}<span style={{fontSize:'1rem',color:'var(--t2)'}}>h</span></div><div className="csub">{totalMin} min au total</div></div>
+        <div className="card"><div className="accent-line" style={{background:'var(--coral)'}}/><div className="ctitle">Objectif poids</div><div className="cval" style={{color:'var(--coral)'}}>82<span style={{fontSize:'1rem',color:'var(--t2)'}}>kg</span></div>{lastPoids&&<div className="csub">{(lastPoids-82).toFixed(1)} kg restants</div>}</div>
+      </div>
+      <div className="g g2" style={{marginBottom:'0.85rem'}}>
+        <div className="card card-lg card-glow-purple"><div className="ctitle">Évolution du poids</div><div className="chart-wrap h200">{withPoids.length>0?<canvas ref={poidsRef}/>:<div style={{display:'flex',alignItems:'center',justifyContent:'center',height:'100%',color:'var(--t2)',fontSize:'0.8rem'}}>Pèse-toi pour voir l'évolution</div>}</div>{lastPoids&&<div className="prog-wrap" style={{marginTop:'0.75rem'}}><div className="prog-label"><span>Vers 82 kg</span><span>{lastPoids} kg</span></div><div className="prog-track"><div className="prog-fill" style={{width:`${Math.min(100,Math.max(0,(1-(lastPoids-82)/10)*100))}%`,background:'var(--purple)'}}/></div></div>}</div>
+        <div className="card card-lg"><div className="ctitle">Km par sortie</div><div className="chart-wrap h200"><canvas ref={kmRef}/></div></div>
+      </div>
+      <div className="g g2" style={{marginBottom:'0.85rem'}}>
+        <div className="card"><div className="ctitle">Répartition des activités</div><div className="donut-wrap chart-wrap h160"><canvas ref={actRef}/><div className="donut-center"><div style={{fontFamily:"'Syne',sans-serif",fontSize:'1.2rem',fontWeight:700}}>{uniques.length}</div><div style={{fontSize:'0.65rem',color:'var(--t2)'}}>activités</div></div></div></div>
+        <div className="card"><div className="ctitle">Activités récentes</div>{uniques.slice(-5).reverse().map((r,i)=>{const km=getKm(r['Activité (type)']);const name=String(r['Activité (type)']).split(' - ')[1]||r['Activité (type)'];return(<div key={i} className="act-item"><div className="act-ico" style={{background:getColor(r['Activité (type)'])}}>{getIcon(r['Activité (type)'])}</div><div className="act-info"><div className="act-name">{name}</div><div className="act-meta">{String(r['Date']).slice(0,10)} · {r['Durée (min)']} min</div></div>{km>0&&<div className="act-val">{km.toFixed(2)} km</div>}</div>);})}</div>
+      </div>
+      <div className="card"><div className="ctitle">Qualité de vie · Indicateurs</div><div className="wb-grid">{[{ico:'😴',label:'Sommeil',val:'—',sub:'Non renseigné',color:'var(--purple)'},{ico:'⚖️',label:'IMC',val:lastPoids?fmt(lastPoids/(1.75*1.75),1):'—',sub:'Pour 1m75',color:lastPoids&&lastPoids/(1.75*1.75)<25?'var(--green)':'var(--gold)'},{ico:'🏃',label:'Fréquence',val:uniques.length?`${fmt(uniques.length/4,1)}/sem`:'—',sub:'Moy. 4 semaines',color:'var(--teal)'},{ico:'📏',label:'Allure moy.',val:runs.length?`${fmt(runs.reduce((a,r)=>a+(parseInt(r['Durée (min)'])||0),0)/Math.max(totalKm,1),1)} min/km`:'—',sub:'Toutes sorties',color:'var(--coral)'},{ico:'🔥',label:'Calories',val:'—',sub:'Non renseigné',color:'var(--gold)'},{ico:'😊',label:'Humeur',val:'—',sub:'Non renseigné',color:'var(--green)'},].map((w,i)=>(<div key={i} className="wb-item"><div className="wb-icon">{w.ico}</div><div className="wb-label">{w.label}</div><div className="wb-score" style={{color:w.color}}>{w.val}</div><div style={{fontSize:'0.62rem',color:'var(--t3)',marginTop:'0.15rem'}}>{w.sub}</div></div>))}</div></div>
+    </div>
+  );
+}
+
+function Finance(){
+  const {data,loading}=useFetch('finance');
+  const depRef=useRef();const revRef=useRef();const depChart=useRef();const revChart=useRef();
+  const rows=data?.rows||[];
+  const depenses=rows.filter(r=>r['Type']==='Dépense');
+  const revenus=rows.filter(r=>r['Type']==='Revenu');
+  const totalDep=depenses.reduce((a,r)=>a+(parseFloat(r['Montant'])||0),0);
+  const totalRev=revenus.reduce((a,r)=>a+(parseFloat(r['Montant'])||0),0);
+  const solde=totalRev-totalDep;
+  const budget=3000;
+  const cats={};
+  depenses.forEach(r=>{const c=r['Catégorie']||'Autre';cats[c]=(cats[c]||0)+(parseFloat(r['Montant'])||0);});
+  const catList=Object.entries(cats).sort((a,b)=>b[1]-a[1]);
+  useEffect(()=>{
+    if(loading)return;
+    if(depChart.current)depChart.current.destroy();
+    if(revChart.current)revChart.current.destroy();
+    const colors=['#8B7FFF','#3ECFBF','#F5C842','#FF7F5C','#4CD97B','#4EA8FF'];
+    if(depRef.current&&catList.length){depChart.current=new Chart(depRef.current,{type:'doughnut',data:{labels:catList.map(([k])=>k),datasets:[{data:catList.map(([,v])=>v),backgroundColor:colors,borderWidth:0,hoverOffset:6}]},options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{position:'right',labels:{color:'#8B93A8',font:{size:10},padding:8,boxWidth:10}}}}});}
+    if(revRef.current){revChart.current=new Chart(revRef.current,{type:'bar',data:{labels:['Avr 2026'],datasets:[{label:'Revenus',data:[totalRev],backgroundColor:'rgba(76,217,123,0.7)',borderRadius:6,borderSkipped:false},{label:'Dépenses',data:[totalDep],backgroundColor:'rgba(255,94,94,0.7)',borderRadius:6,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#8B93A8',font:{size:10},padding:8,boxWidth:10}}},scales:{x:{grid:{display:false},ticks:{color:'#4A5068',font:{size:10}}},y:{grid:{color:'rgba(255,255,255,0.04)'},ticks:{color:'#4A5068',font:{size:10},callback:v=>`${v}€`}}}}});}
+  },[data]);
+  if(loading)return <div className="loading"><div className="spin"/><span>Chargement finance...</span></div>;
+  return(
+    <div>
+      <div className="page-header"><div><div className="page-title">Finance</div><div className="page-sub">{rows.length} transactions · Aperçu global</div></div></div>
+      <div className="g g4" style={{marginBottom:'0.85rem'}}>
+        <div className="card card-glow-teal"><div className="accent-line" style={{background:'var(--green)'}}/><div className="ctitle">Revenus</div><div className="cval" style={{color:'var(--green)',fontSize:'1.6rem'}}>{fmtEur(totalRev)}</div><div className="csub">{revenus.length} entrée{revenus.length>1?'s':''}</div></div>
+        <div className="card"><div className="accent-line" style={{background:'var(--red)'}}/><div className="ctitle">Dépenses</div><div className="cval" style={{color:'var(--red)',fontSize:'1.6rem'}}>{fmtEur(totalDep)}</div><div className="csub">{depenses.length} transaction{depenses.length>1?'s':''}</div></div>
+        <div className="card"><div className="accent-line" style={{background:solde>=0?'var(--teal)':'var(--coral)'}}/><div className="ctitle">Solde net</div><div className="cval" style={{color:solde>=0?'var(--teal)':'var(--coral)',fontSize:'1.6rem'}}>{fmtEur(solde)}</div><span className={`badge ${solde>=0?'bg':'br'}`}>{solde>=0?'Excédent':'Déficit'}</span></div>
+        <div className="card card-glow-gold"><div className="accent-line" style={{background:'var(--gold)'}}/><div className="ctitle">Budget utilisé</div><div className="cval" style={{color:'var(--gold)',fontSize:'1.6rem'}}>{fmt(budget>0?(totalDep/budget)*100:0,0)}<span style={{fontSize:'1rem',color:'var(--t2)'}}>%</span></div><div className="prog-wrap" style={{marginTop:'0.4rem'}}><div className="prog-track"><div className="prog-fill" style={{width:`${Math.min(100,(totalDep/budget)*100)}%`,background:`${(totalDep/budget)>0.9?'var(--red)':(totalDep/budget)>0.7?'var(--gold)':'var(--green)'}`}}/></div></div></div>
+      </div>
+      <div className="g g2" style={{marginBottom:'0.85rem'}}>
+        <div className="card card-lg"><div className="ctitle">Actifs & Patrimoine</div><div style={{marginTop:'0.5rem'}}>{[{label:'Compte courant',sub:'ING',val:'—',color:'var(--blue)'},{label:'Épargne',sub:'Livret A',val:'—',color:'var(--green)'},{label:'Investissements',sub:'Actions / ETF',val:'—',color:'var(--purple)'},{label:'Immobilier',sub:'Valeur estimée',val:'—',color:'var(--gold)'},].map((a,i)=>(<div key={i} className="asset-item"><div><div className="asset-label">{a.label}</div><div className="asset-sub">{a.sub}</div></div><div className="asset-val" style={{color:a.color}}>{a.val}</div></div>))}</div><div style={{marginTop:'0.5rem',fontSize:'0.72rem',color:'var(--t2)',textAlign:'center'}}>💡 Dis-moi tes soldes pour les renseigner</div></div>
+        <div className="card card-lg"><div className="ctitle">Revenus vs Dépenses</div><div className="chart-wrap h200">{rows.length>0?<canvas ref={revRef}/>:<div style={{display:'flex',alignItems:'center',justifyContent:'center',height:'100%',color:'var(--t2)',fontSize:'0.8rem',textAlign:'center',flexDirection:'column',gap:'0.5rem'}}><span style={{fontSize:'2rem'}}>💰</span>Aucune transaction encore.</div>}</div></div>
+      </div>
+      <div className="g g2">
+        <div className="card"><div className="ctitle">Dépenses par catégorie</div><div className="donut-wrap chart-wrap h160">{catList.length>0?<canvas ref={depRef}/>:<div style={{display:'flex',alignItems:'center',justifyContent:'center',height:'100%',color:'var(--t2)',fontSize:'0.8rem'}}>Pas de données</div>}{catList.length>0&&<div className="donut-center"><div style={{fontFamily:"'Syne',sans-serif",fontSize:'1rem',fontWeight:700}}>{fmtEur(totalDep)}</div></div>}</div></div>
+        <div className="card"><div className="ctitle">Transactions récentes</div>{rows.length===0?<div style={{color:'var(--t2)',fontSize:'0.8rem',marginTop:'0.5rem'}}>Aucune transaction</div>:rows.slice(-6).reverse().map((r,i)=>(<div key={i} className="fin-row"><div><div style={{fontSize:'0.82rem',fontWeight:500}}>{r['Description']||'—'}</div><div className="fin-cat">{r['Catégorie']||'—'} · {String(r['Date']).slice(0,10)}</div></div><div style={{fontWeight:600,fontSize:'0.88rem',color:r['Type']==='Revenu'?'var(--green)':'var(--red)',flexShrink:0}}>{r['Type']==='Revenu'?'+':'-'}{fmt(r['Montant'],2)}€</div></div>))}</div>
+      </div>
+    </div>
+  );
+}
+
+function Enfants(){
+  const children=[{name:'June',birth:'29/11/2025',color:'#FF7F5C',icon:'👶',stats:[{l:'Âge',v:'5 mois'},{l:'Poids',v:'—'},{l:'Taille',v:'—'},{l:'Prochaine visite',v:'—'}]}];
+  const getAge=(birth)=>{const[d,m,y]=birth.split('/').map(Number);const b=new Date(y,m-1,d);const now=new Date();const months=(now.getFullYear()-b.getFullYear())*12+(now.getMonth()-b.getMonth());return months<24?`${months} mois`:`${Math.floor(months/12)} ans`;};
+  return(
+    <div>
+      <div className="page-header"><div><div className="page-title">Mes enfants</div><div className="page-sub">Suivi santé & développement</div></div></div>
+      <div className="g g2" style={{marginBottom:'0.85rem'}}>
+        {children.map((c,i)=>(
+          <div key={i} className="card card-lg">
+            <div style={{display:'flex',alignItems:'center',gap:'0.75rem',marginBottom:'0.75rem'}}>
+              <div className="child-avatar" style={{background:`${c.color}22`,color:c.color}}>{c.icon}</div>
+              <div><div className="child-name">{c.name}</div><div className="child-age">Née le {c.birth} · {getAge(c.birth)}</div></div>
+              <span className="badge bt" style={{marginLeft:'auto'}}>Actif</span>
+            </div>
+            <div className="sep"/>
+            {c.stats.map((s,j)=>(<div key={j} className="child-stat"><span style={{color:'var(--t2)'}}>{s.l}</span><span style={{fontWeight:500}}>{s.v}</span></div>))}
+            <div style={{marginTop:'0.75rem',background:'var(--s2)',borderRadius:'10px',padding:'0.65rem',fontSize:'0.75rem',color:'var(--t2)',textAlign:'center'}}>💡 Renseigne les données de {c.name} dans Claude</div>
+          </div>
+        ))}
+        <div className="card card-lg" style={{display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:'0.5rem',minHeight:'200px',border:'1px dashed var(--b2)'}}>
+          <div style={{fontSize:'2rem'}}>➕</div>
+          <div style={{fontFamily:"'Syne',sans-serif",fontWeight:600,fontSize:'0.9rem'}}>Ajouter un enfant</div>
+          <div style={{fontSize:'0.75rem',color:'var(--t2)',textAlign:'center'}}>Suivi santé, croissance,<br/>vaccins, visites médicales</div>
+        </div>
+      </div>
+      <div className="card"><div className="ctitle">À venir · Fonctionnalités enfants</div><div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:'0.5rem',marginTop:'0.6rem'}}>{[{ico:'📈',label:'Courbe de croissance'},{ico:'💉',label:'Calendrier vaccins'},{ico:'🏥',label:'Visites médicales'},{ico:'😴',label:'Suivi sommeil bébé'},{ico:'🍼',label:'Alimentation'},{ico:'🎓',label:'Développement'},].map((f,i)=>(<div key={i} style={{background:'var(--s2)',borderRadius:'10px',padding:'0.65rem',textAlign:'center',fontSize:'0.75rem',color:'var(--t2)'}}><div style={{fontSize:'1.1rem',marginBottom:'0.25rem'}}>{f.ico}</div>{f.label}</div>))}</div></div>
+    </div>
+  );
+}
+
+function App(){
+  const [page,setPage]=useState('overview');
+  const nav=[{id:'overview',ico:'⊞',label:"Vue d'ensemble"},{id:'sante',ico:'❤',label:'Santé & Sport'},{id:'finance',ico:'◈',label:'Finance'},{id:'enfants',ico:'👶',label:'Enfants'}];
+  return(
+    <div className="app">
+      <div className="sidebar">
+        <div className="logo">Vie+</div>
+        <div className="nav-section">Principal</div>
+        {nav.map(n=>(<button key={n.id} className={`nav-btn ${page===n.id?'active':''}`} onClick={()=>setPage(n.id)}><span className="nav-icon">{n.ico}</span><span style={{flex:1}}>{n.label}</span></button>))}
+        <div className="nav-section" style={{marginTop:'1rem'}}>À venir</div>
+        {['Agenda','Objectifs','Documents'].map(l=>(<button key={l} className="nav-btn" style={{opacity:0.4,cursor:'default'}}><span className="nav-icon">○</span>{l}</button>))}
+        <button className="add-btn" style={{marginTop:'auto'}}>+ Nouvel onglet</button>
+      </div>
+      <div className="main">
+        {page==='overview'&&<Overview setPage={setPage}/>}
+        {page==='sante'&&<Sante/>}
+        {page==='finance'&&<Finance/>}
+        {page==='enfants'&&<Enfants/>}
+      </div>
+    </div>
+  );
+}
+ReactDOM.render(<App/>,document.getElementById('root'));
+</script>
+</body>
+</html>
